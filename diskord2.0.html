@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniCord</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #1e1f22;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+    }
+
+    .servers {
+      width: 72px;
+      background: #111214;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .server {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #5865f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: bold;
+    }
+
+    .server:hover {
+      border-radius: 18px;
+      background: #7289da;
+    }
+
+    .channels {
+      width: 240px;
+      background: #2b2d31;
+      padding: 20px;
+    }
+
+    .channels h2 {
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    .channel {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      color: #b5bac1;
+      transition: 0.2s;
+    }
+
+    .channel:hover,
+    .channel.active {
+      background: #404249;
+      color: white;
+    }
+
+    .chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #313338;
+    }
+
+    .chat-header {
+      padding: 16px;
+      border-bottom: 1px solid #1f2023;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 18px;
+      padding: 12px;
+      background: #2b2d31;
+      border-radius: 10px;
+    }
+
+    .message strong {
+      color: #5865f2;
+    }
+
+    .input-area {
+      padding: 15px;
+      border-top: 1px solid #1f2023;
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: #1e1f22;
+      color: white;
+      outline: none;
+      font-size: 16px;
+    }
+
+    .input-area button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #5865f2;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .input-area button:hover {
+      background: #7289da;
+    }
+
+    .online {
+      width: 220px;
+      background: #232428;
+      padding: 20px;
+    }
+
+    .online h3 {
+      margin-bottom: 15px;
+    }
+
+    .user {
+      padding: 10px;
+      border-radius: 8px;
+      background: #313338;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .online {
+        display: none;
+      }
+
+      .channels {
+        width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="servers">
+      <div class="server">M</div>
+      <div class="server">G</div>
+      <div class="server">X</div>
+    </div>
+
+    <div class="channels">
+      <h2>MiniCord</h2>
+      <div class="channel active"># общий</div>
+      <div class="channel"># мемы</div>
+      <div class="channel"># музыка</div>
+      <div class="channel"># игры</div>
+    </div>
+
+    <div class="chat">
+      <div class="chat-header"># общий</div>
+
+      <div class="messages" id="messages">
+        <div class="message">
+          <strong>Admin:</strong>
+          Добро пожаловать в MiniCord 🚀
+        </div>
+      </div>
+
+      <div class="input-area">
+        <input type="text" id="messageInput" placeholder="Написать сообщение..." />
+        <button onclick="sendMessage()">Отправить</button>
+      </div>
+    </div>
+
+    <div class="music-player" style="width:260px;background:#1b1c20;padding:20px;border-left:1px solid #111;display:flex;flex-direction:column;gap:15px;">
+      <h3>🎵 Музыка</h3>
+
+      <div style="background:#2b2d31;padding:15px;border-radius:12px;">
+        <p style="margin-bottom:10px;font-weight:bold;">Lofi Radio</p>
+
+        <audio id="audioPlayer" controls style="width:100%;">
+          <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+          Ваш браузер не поддерживает аудио.
+        </audio>
+
+        <button onclick="changeTrack()" style="margin-top:12px;width:100%;padding:10px;border:none;border-radius:10px;background:#5865f2;color:white;font-weight:bold;cursor:pointer;">
+          Следующий трек
+        </button>
+      </div>
+    </div>
+
+    <div class="online">
+      <h3>Онлайн — 3</h3>
+      <div class="user">🟢 Alex</div>
+      <div class="user">🟢 Ghost</div>
+      <div class="user">🟢 Cyber</div>
+    </div>
+  </div>
+
+  <script>
+    const channelData = {
+      'общий': [
+        { user: 'Admin', text: 'Добро пожаловать в общий чат 🚀' }
+      ],
+      'мемы': [
+        { user: 'MemeBot', text: 'Скиньте лучшие мемы 😂' }
+      ],
+      'музыка': [
+        { user: 'DJ', text: 'Сейчас играет synthwave 🎵' }
+      ],
+      'игры': [
+        { user: 'Gamer', text: 'Кто идёт в катку? 🎮' }
+      ]
+    };
+
+    let currentChannel = 'общий';
+
+    const messagesContainer = document.getElementById('messages');
+    const chatHeader = document.querySelector('.chat-header');
+    const input = document.getElementById('messageInput');
+    const channels = document.querySelectorAll('.channel');
+
+    function renderMessages(channel) {
+      messagesContainer.innerHTML = '';
+
+      channelData[channel].forEach(msg => {
+        const div = document.createElement('div');
+        div.className = 'message';
+        div.innerHTML = `<strong>${msg.user}:</strong> ${msg.text}`;
+        messagesContainer.appendChild(div);
+      });
+
+      chatHeader.textContent = '# ' + channel;
+    }
+
+    channels.forEach(channel => {
+      channel.addEventListener('click', () => {
+        channels.forEach(c => c.classList.remove('active'));
+        channel.classList.add('active');
+
+        currentChannel = channel.textContent.replace('# ', '').trim();
+        renderMessages(currentChannel);
+
+    const tracks = [
+      'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+      'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+      'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3'
+    ];
+
+    let currentTrack = 0;
+
+    function changeTrack() {
+      currentTrack++;
+
+      if (currentTrack >= tracks.length) {
+        currentTrack = 0;
+      }
+
+      const player = document.getElementById('audioPlayer');
+      player.src = tracks[currentTrack];
+      player.play();
+    }
+      });
+    });
+
+    function sendMessage() {
+      if (input.value.trim() === '') return;
+
+      const userMessage = {
+        user: 'You',
+        text: input.value
+      };
+
+      channelData[currentChannel].push(userMessage);
+      renderMessages(currentChannel);
+
+      input.value = '';
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      setTimeout(() => {
+        const botMessage = {
+          user: 'Bot',
+          text: 'Сообщение получено 👍'
+        };
+
+        channelData[currentChannel].push(botMessage);
+        renderMessages(currentChannel);
+      }, 700);
+    }
+
+    input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+
+    renderMessages(currentChannel);
+  </script>
+</body>
+</html>
